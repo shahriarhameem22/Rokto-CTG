@@ -1,87 +1,82 @@
 # Rokto CTG
 
-A blood donor website for Chattogram, in English and Bangla.
+**Find blood. Find hope.** A blood donor website for Chattogram, Bangladesh, in English and Bangla.
 
-- `frontend/` is the website (Next.js), hosted on **Vercel**
-- `backend/` is the API, matching and alerts (FastAPI), hosted on **Render**
-- The database is PostgreSQL, hosted on **Neon**
+**Live site: [rokto-ctg.vercel.app](https://rokto-ctg.vercel.app)** (the first visit can take about a minute while the free server wakes up)
 
-Why Neon: Render allows one free database per account and deletes it after about 30 days unless you pay. Neon's free database stays.
+![Rokto CTG home page](docs/home.png)
 
-## Put it online
+## The problem
 
-You need free accounts on GitHub, Neon, Render and Vercel. Do the steps in this order.
+When someone needs blood, families often spend hours calling a long list of strangers. Rokto CTG does that work for them. It finds verified donors near the hospital, asks them, and shows the family who said yes.
 
-### 1. GitHub
-1. Create a new **private** repository called `rokto-ctg`.
-2. Unzip the project and open the `rokto-ctg` folder in VS Code.
-3. Open Terminal > New Terminal and run these, with your own GitHub name:
-   ```
-   git init
-   git add .
-   git commit -m "Rokto CTG"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-NAME/rokto-ctg.git
-   git push -u origin main
-   ```
+## How it works
 
-### 2. Neon (database)
-1. Create a project called `rokto-ctg`. Choose the Singapore region.
-2. Press **Connect** and copy the connection string. It starts with `postgresql://`. Treat it like a password.
+1. **Register.** Donors share their blood group and neighbourhood, never a home address.
+2. **Verify.** A reviewer checks each donor's identity and blood group.
+3. **Request.** A family asks for blood, and a reviewer checks the request.
+4. **Match.** Suitable donors nearby get an alert. If too few respond, the search area widens.
+5. **Connect.** When a donor agrees, both sides can see each other's phone number until the request closes.
 
-### 3. Render (backend)
-1. Choose **New > Blueprint** and pick the `rokto-ctg` repository.
-2. Fill in what Render asks for:
-   - `DATABASE_URL`: the Neon connection string
-   - `ADMIN_EMAIL`: your email
-   - `ADMIN_PASSWORD`: a new password of at least 10 characters
-   - `FRONTEND_URL`: type `https://rokto-ctg.vercel.app` for now; you fix it in step 5
-3. Press **Apply** and wait until it says **Live**.
-4. Copy the address at the top, such as `https://rokto-ctg-api.onrender.com`. Open it with `/api/ready` on the end. You should see `{"ok":true}`.
+## Features
 
-### 4. Vercel (website)
-1. Choose **Add New > Project** and import the same repository.
-2. Set **Root Directory** to `frontend`. This step is easy to miss.
-3. Under **Environment Variables**, add `BACKEND_URL` with your Render address (no `/` at the end).
-4. Press **Deploy**, then open your new website.
+**For people who need blood**
 
-### 5. Connect them
-In Render, open the service > **Environment**, change `FRONTEND_URL` to your real Vercel address and save. Alert emails use it for their links.
+- Search verified donors by blood group, area and distance
+- Send a request and follow every step
+- See open requests on a map
 
-### If the Vercel site doesn't open on your internet
-Some connections have trouble reaching `vercel.app`. You can host the website on Render too: **New > Web Service**, same repository, Root Directory `frontend`, Build Command `npm ci && npm run build`, Start Command `npm start`, and the variable `BACKEND_URL`.
+**For donors**
 
-## First things to do as admin
+- Pause or resume alerts at any time
+- Keep a donation history, with reminders and badges
+- Register for donation camps
 
-1. Log in with your admin email and open **Admin**.
-2. **Policy**: ask a qualified doctor to confirm the days between donations and the age limits, then enter their name. The starting values (120 days, age 18 to 60) are placeholders, not medical advice.
-3. **Hospitals**: three names are ready but hidden. Call each one, then add the confirmed phone and address.
-4. **Users**: give helpers the Verifier role, and blood donation groups the Organizer role.
+**For the team**
 
-Requests wait for a person to approve them, so someone must watch the queue. Turn on alerts for staff (below).
+- Review donors, requests and reports
+- See charts of donors, requests and response times
+- Change the donation and matching rules without touching code
+- Check a log of sensitive staff actions
 
-## Optional extras (Render > Environment)
+There is also an assistant that answers common questions about donating. It uses a fixed set of written answers, and AI can be switched on as an option.
 
-| What | How |
-| --- | --- |
-| Email alerts and password reset | Make a free account at brevo.com, verify a sender email, create an API key. Add `BREVO_API_KEY` and `EMAIL_FROM` (the verified email). |
-| Browser alerts | Run `python -m app.make_keys` in `backend` on your computer. Add both lines, plus `VAPID_SUBJECT` as `mailto:your@email`. Each person then turns alerts on in Settings. |
-| Smarter assistant | Add `ANTHROPIC_API_KEY`. This costs money per question. Without it, the assistant uses the approved answers in `backend/app/knowledge.json`. |
-| Redis queue | Add `REDIS_URL`. Without it, jobs run in a built-in queue backed by the database. |
+| On a phone                       | Admin dashboard                    |
+| -------------------------------- | ---------------------------------- |
+| ![Phone screens](docs/phone.png) | ![Admin dashboard](docs/admin.png) |
 
-## Before real people depend on it
+Screenshots use test data.
 
-- **Free Render services sleep after 15 minutes without visitors.** The next visit takes about a minute, and alerts and reminders wait until then. For real emergencies, use a paid Render service that stays awake.
-- Have a doctor review the policy and the assistant's answers, and have someone check the privacy notice and terms against Bangladeshi law.
-- Keep a copy of `DOCUMENT_KEY`. Without it, uploaded documents can't be opened.
-- Check Neon's backup options before storing real data.
-- SMS is not included, because it needs a paid Bangladeshi SMS provider.
+## Built with
 
-## Run it on your own computer (Windows)
+| Part     | Technology                                                  | Hosted on |
+| -------- | ----------------------------------------------------------- | --------- |
+| Website  | Next.js, React, Leaflet, OpenStreetMap                      | Vercel    |
+| API      | Python, FastAPI, SQLAlchemy                                 | Render    |
+| Database | PostgreSQL                                                  | Neon      |
+| Alerts   | Background worker, optional Redis, Brevo email and Web Push | Render    |
 
-Install Python 3.13 and Node.js 22. Copy `backend/.env.example` to `backend/.env` and fill in `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Use a second Neon project for this, not your live one.
+```mermaid
+flowchart LR
+  A[Browser] --> B[Next.js website]
+  B --> C[FastAPI backend]
+  C --> D[(PostgreSQL)]
+  C --> E[Background worker]
+  E --> D
+  E --> F[In-app, email and browser alerts]
+```
 
-Terminal 1:
+## Privacy and safety
+
+- Phone numbers are never public. They are shared only after a donor agrees to help.
+- Identity documents are encrypted. Only reviewers can open them, every view is logged, and they are deleted after the review period.
+- Passwords are hashed with Argon2, and each role can open only its own pages.
+- A donor is never alerted twice for the same request. The database enforces this.
+
+## Run it on your computer
+
+You need Python 3.13, Node.js 22 and a PostgreSQL database. Copy `backend/.env.example` to `backend/.env` and fill in the database address and admin login. These commands are for Windows:
+
 ```
 cd backend
 python -m venv .venv
@@ -91,33 +86,41 @@ alembic upgrade head
 python -m app.seed
 uvicorn app.main:app --reload
 ```
-Terminal 2:
+
+In a second terminal:
+
 ```
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Run the tests
+Open http://localhost:3000. The [deployment guide](DEPLOYMENT.md) covers hosting, email, browser alerts and tests.
 
-They need an empty PostgreSQL database and **erase everything in it**, so never use your real one.
+## Project structure
+
 ```
-cd backend
-pip install -r requirements-dev.txt
-set TEST_DATABASE_URL=postgresql://...your-test-database...
-pytest
+backend/
+  app/            API, matching, alerts and worker
+  alembic/        Database migrations
+  tests/          23 automated tests
+frontend/
+  app/            Pages
+  components/     Shared parts and illustrations
+render.yaml       Render setup
+DEPLOYMENT.md     Hosting and setup guide
 ```
 
-## Where things are
+## Medical notice
 
-| To change | Open |
-| --- | --- |
-| Home page | `frontend/app/page.jsx` |
-| Colours and sizes | `frontend/app/globals.css` |
-| Illustrations | `frontend/components/art.jsx` |
-| Who gets alerts | `backend/app/matching.py` |
-| Assistant answers | `backend/app/knowledge.json` |
-| Areas list | `backend/app/seed.py` |
+Rokto CTG is not a hospital, blood bank or emergency service. It does not decide who can donate. Medical staff screen every donor, and the hospital must test and cross-match all blood before use. The donation gap and age limits in this project are placeholders until a qualified doctor confirms them. In an emergency, contact the hospital directly or call 999.
 
-In the website code, every text is written as `t("English", "বাংলা")`, side by side.
+## Planned next
+
+- SMS alerts
+- Confirmed contact details for hospitals and blood banks
+- Medical and legal review before public launch
+
+## Author
+
+Jannatul Ferdous
