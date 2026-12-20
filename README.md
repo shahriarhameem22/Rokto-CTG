@@ -21,19 +21,16 @@ When someone needs blood, families often spend hours calling a long list of stra
 ## Features
 
 **For people who need blood**
-
 - Search verified donors by blood group, area and distance
 - Send a request and follow every step
 - See open requests on a map
 
 **For donors**
-
 - Pause or resume alerts at any time
 - Keep a donation history, with reminders and badges
 - Register for donation camps
 
 **For the team**
-
 - Review donors, requests and reports
 - See charts of donors, requests and response times
 - Change the donation and matching rules without touching code
@@ -41,20 +38,20 @@ When someone needs blood, families often spend hours calling a long list of stra
 
 There is also an assistant that answers common questions about donating. It uses a fixed set of written answers, and AI can be switched on as an option.
 
-| On a phone                       | Admin dashboard                    |
-| -------------------------------- | ---------------------------------- |
+| On a phone | Admin dashboard |
+| --- | --- |
 | ![Phone screens](docs/phone.png) | ![Admin dashboard](docs/admin.png) |
 
 Screenshots use test data.
 
 ## Built with
 
-| Part     | Technology                                                  | Hosted on |
-| -------- | ----------------------------------------------------------- | --------- |
-| Website  | Next.js, React, Leaflet, OpenStreetMap                      | Vercel    |
-| API      | Python, FastAPI, SQLAlchemy                                 | Render    |
-| Database | PostgreSQL                                                  | Neon      |
-| Alerts   | Background worker, optional Redis, Brevo email and Web Push | Render    |
+| Part | Technology | Hosted on |
+| --- | --- | --- |
+| Website | Next.js, React, Leaflet, OpenStreetMap | Vercel |
+| API | Python, FastAPI, SQLAlchemy | Render |
+| Database | PostgreSQL | Neon |
+| Alerts | Background worker, optional Redis, Brevo email and Web Push | Render |
 
 ```mermaid
 flowchart LR
