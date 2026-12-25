@@ -120,4 +120,4 @@ Rokto CTG is not a hospital, blood bank or emergency service. It does not decide
 
 ## Author
 
-Jannatul Ferdous
+Ha-Meem Shahriar
